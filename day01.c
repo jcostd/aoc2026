@@ -107,7 +107,7 @@ three IDs which appear least often?
 #define PUZZLE_FILE "./inputs/puzzle/01puzzle.txt"
 #define BUF_SIZE 256
 
-long long sum_top_three(IVec *v) {
+long long mul_top_three(IVec *v) {
 	IPair first = { .fst = 0, .lst = INT_MIN };
 	IPair second = { .fst = 0, .lst = INT_MIN };
 	IPair third = { .fst = 0, .lst = INT_MIN };
@@ -139,7 +139,7 @@ long long sum_top_three(IVec *v) {
 	return first.fst * second.fst * third.fst;
 }
 
-long long sum_worst_three(IVec *v) {
+long long mul_worst_three(IVec *v) {
 	IPair first = { .fst = 0, .lst = INT_MAX};
 	IPair second = { .fst = 0, .lst = INT_MAX};
 	IPair third = { .fst = 0, .lst = INT_MAX};
@@ -185,8 +185,8 @@ int main(void) {
 	/* sort ids, now the duplicates are all close together  */
 	qsort_ivec(v);
 
-	printf("%lld\n", sum_top_three(v));
-	printf("%lld\n", sum_worst_three(v));
+	printf("%lld\n", mul_top_three(v));
+	printf("%lld\n", mul_worst_three(v));
 
 	free_ivec(v);		/* free vector */
 	return 0;
