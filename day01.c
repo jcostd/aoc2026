@@ -107,18 +107,10 @@ three IDs which appear least often?
 #define PUZZLE_FILE "./inputs/puzzle/01puzzle.txt"
 #define BUF_SIZE 256
 
-/* TODO: remove me */
-void print_ivec(IVec *v) {
-	for (int i = 0; i < v->size; i++) {
-		printf("%d ", at_ivec(v, i));
-	}
-	printf("\n");
-}
-
 long long sum_top_three(IVec *v) {
-	IPair first = { .fst = 0, .lst = INT_MIN};
-	IPair second = { .fst = 0, .lst = INT_MIN};
-	IPair third = { .fst = 0, .lst = INT_MIN};
+	IPair first = { .fst = 0, .lst = INT_MIN };
+	IPair second = { .fst = 0, .lst = INT_MIN };
+	IPair third = { .fst = 0, .lst = INT_MIN };
 
 	int i = 0;
 	int j = 0;
