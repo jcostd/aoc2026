@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include "util.h"
 
 /*
 
@@ -123,16 +124,43 @@
 #define BUF_SIZE 1024
 #define WAYPOINTS 6
 
-const char waypoint_chars[] = {
-	'r', 'o', 'y', 'g', 'b', 'v'
+enum waypoint {
+	R = 'r',
+	O = 'o',
+	Y = 'y',
+	G = 'g',
+	B = 'b',
+	V = 'v'
 };
 
-int get_waypoint(char c) {
-	for (int i = 0; i < WAYPOINTS; i++) {
-		if (waypoint_chars[i] == c) {
-			return i+1;
-		}
+int w2i(char c) {
+	switch (c) {
+	case R: return 0;
+	case O: return 1;
+	case Y: return 2;
+	case G: return 3;
+	case B: return 4;
+	case V: return 5;
+	default: return -1;
 	}
+}
+
+char i2w(int i) {
+	switch (i) {
+	case 0: return R;
+	case 1: return O;
+	case 2: return Y;
+	case 3: return G;
+	case 4: return B;
+	case 5: return V;
+	default: return -1;
+	}
+}
+
+int w2p(char c) {
+	int p;
+	if ((p = w2i(c)) != -1)
+		return p+1;
 	return -1;
 }
 
@@ -141,31 +169,60 @@ int solve_part1(char *buf) {
 	count = 0;
 	new = old = 1;
 	char c;
-	while ((c = *buf) != '\0'){
-		new = get_waypoint(c);
+	while ((c = *(buf++)) != '\0'){
+		if (c == '\n') continue;
+		new = w2p(c);
 		if (new <= old) {
 			count += new + (WAYPOINTS - old);
 		} else {
 			count += new - old;
 		}
 		old = new;
-		buf++;
 	}
 	return count;
 }
 
-/* TODO */
-/* int solve_part2(char *buf) { */
-/* 	return 0; */
-/* } */
+int solve_part2(char *buf) {
+	int v[WAYPOINTS] = {0,0,0,0,0,0};
+
+	/* load frequences */
+	char c;
+	int len = 0;
+	while ((c = *(buf++)) != '\0'){
+		if (c == '\n') continue;
+		v[w2i(c)]++;
+		len++;
+	}
+
+	/* use array as a map to create the new string */
+	int curr, best;
+	curr = 0;
+	best = -1;
+	char nbuf[len+1];
+	for (int i = 0; i < len; i++) {
+		while (best == -1) {
+			if (v[curr] > 0) {
+				v[curr]--;
+				best = curr;
+			} else {
+				curr = WRAP((curr - 1), WAYPOINTS);
+			}
+		}
+		nbuf[i] = i2w(best);
+		best = -1;
+	}
+	nbuf[len] = '\0';
+	printf("STR: (%s)\n", nbuf);
+	return solve_part1(nbuf);
+}
 
 int main(void) {
-	FILE *f = fopen(TEST_FILE_P1A, "r"); /* open file */
+	FILE *f = fopen(PUZZLE_FILE, "r"); /* open file */
 	char buf[BUF_SIZE];
 	while (fgets(buf, BUF_SIZE, f)) {}
 	fclose(f);			   /* close file */
 
 	printf("PART 1: %d\n", solve_part1(buf));
-	/* printf("PART 2: %d\n", solve_part2(buf)); */
+	printf("PART 2: %d\n", solve_part2(buf));
 	return 0;
 }

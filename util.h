@@ -3,6 +3,7 @@
 
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
+#define WRAP(a,b) ((((a) % (b)) + (b)) % (b))
 
 void *xmalloc(int size);
 void *xrealloc(void *ptr, int size);
