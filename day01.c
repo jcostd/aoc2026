@@ -104,7 +104,9 @@
  */
 
 #define TEST_FILE "./inputs/test/01test.txt"
+
 #define PUZZLE_FILE "./inputs/puzzle/01puzzle.txt"
+
 #define BUF_SIZE 256
 
 long long mul_top_three(IVec *v) {
@@ -140,9 +142,9 @@ long long mul_top_three(IVec *v) {
 }
 
 long long mul_worst_three(IVec *v) {
-	IPair first = { .fst = 0, .lst = INT_MAX};
-	IPair second = { .fst = 0, .lst = INT_MAX};
-	IPair third = { .fst = 0, .lst = INT_MAX};
+	IPair first = { .fst = 0, .lst = INT_MAX };
+	IPair second = { .fst = 0, .lst = INT_MAX };
+	IPair third = { .fst = 0, .lst = INT_MAX };
 
 	int i = 0;
 	int j = 0;

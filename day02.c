@@ -112,15 +112,17 @@
 
  */
 
-#define TEST_FILE_P1A "/home/j/code/clang/aoc2026/inputs/test/02testP1A.txt"
-#define TEST_FILE_P1B "/home/j/code/clang/aoc2026/inputs/test/02testP1B.txt"
-#define TEST_FILE_P1C "/home/j/code/clang/aoc2026/inputs/test/02testP1C.txt"
-#define TEST_FILE_P1D "/home/j/code/clang/aoc2026/inputs/test/02testP1D.txt"
-#define TEST_FILE_P2A "/home/j/code/clang/aoc2026/inputs/test/02testP2A.txt"
-#define TEST_FILE_P2B "/home/j/code/clang/aoc2026/inputs/test/02testP2B.txt"
-#define TEST_FILE_P2C "/home/j/code/clang/aoc2026/inputs/test/02testP2C.txt"
-#define TEST_FILE_P2D "/home/j/code/clang/aoc2026/inputs/test/02testP2D.txt"
-#define PUZZLE_FILE "/home/j/code/clang/aoc2026/inputs/puzzle/02puzzle.txt"
+#define PUZZLE_FILE "./inputs/puzzle/02puzzle.txt"
+
+#define TEST_FILE_P1A "./inputs/test/02testP1A.txt"
+#define TEST_FILE_P1B "./inputs/test/02testP1B.txt"
+#define TEST_FILE_P1C "./inputs/test/02testP1C.txt"
+#define TEST_FILE_P1D "./inputs/test/02testP1D.txt"
+#define TEST_FILE_P2A "./inputs/test/02testP2A.txt"
+#define TEST_FILE_P2B "./inputs/test/02testP2B.txt"
+#define TEST_FILE_P2C "./inputs/test/02testP2C.txt"
+#define TEST_FILE_P2D "./inputs/test/02testP2D.txt"
+
 #define BUF_SIZE 1024
 #define WAYPOINTS 6
 
