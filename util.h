@@ -40,7 +40,7 @@ typedef struct {
 } IMat;
 
 IMat* new_imat(int rows, int cols);
-void resize_imat(IMat* mat, int rows, int cols);
+void resize_imat(IMat *mat, int rows, int cols);
 void free_imat(IMat *m);
 
 #endif
