@@ -1,4 +1,5 @@
 #include <stdio.h>
+#include "util.h"
 
 /*
 
@@ -116,5 +117,36 @@
 #define TEST_FILE_P1L "/home/j/code/clang/aoc2026/inputs/test/03testP1L.txt"
 
 int main(void) {
+	int rows = 5;
+	int cols = 4;
+
+	IMat *mat = new_imat(rows, cols);
+	for (int i = 0; i < rows; i++) {
+		for (int j = 0; j < cols; j++) {
+			printf("(%d,%d) -> %d\t", i, j, mat->m[i][j]);
+		}
+		printf("\n");
+	}
+
+	rows = 10;
+	cols = 10;
+	resize_imat(mat, rows, cols);
+	for (int i = 0; i < rows; i++) {
+		for (int j = 0; j < cols; j++) {
+			printf("(%d,%d) -> %d\t", i, j, mat->m[i][j]);
+		}
+		printf("\n");
+	}
+
+	rows = 2;
+	cols = 2;
+	resize_imat(mat, rows, cols);
+	for (int i = 0; i < rows; i++) {
+		for (int j = 0; j < cols; j++) {
+			printf("(%d,%d) -> %d\t", i, j, mat->m[i][j]);
+		}
+		printf("\n");
+	}
+	free_imat(mat);
 	return 0;
 }

@@ -8,6 +8,9 @@
 void *xmalloc(int size);
 void *xrealloc(void *ptr, int size);
 
+/* qsort comparison function */
+int compar_int(const void*, const void*);
+
 /* Int Pair */
 typedef struct {
 	int fst;
@@ -29,7 +32,15 @@ int at_ivec(IVec *v, int pos);
 void free_ivec(IVec *v);
 void qsort_ivec(IVec *v);
 
-/* qsort comparison function */
-int compar_int(const void*, const void*);
+/* Int Matrix */
+typedef struct {
+	int rows;
+	int cols;
+	int** m;
+} IMat;
+
+IMat* new_imat(int rows, int cols);
+void resize_imat(IMat* mat, int rows, int cols);
+void free_imat(IMat *m);
 
 #endif

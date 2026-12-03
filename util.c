@@ -82,3 +82,53 @@ void free_ivec(IVec *v) {
 	}
 	free(v);
 }
+
+/* IMat impl */
+IMat* new_imat(int rows, int cols) {
+	IMat* mat = xmalloc(sizeof(*mat));
+	mat->rows = rows;
+	mat->cols = cols;
+	mat->m = xmalloc(rows * sizeof(*mat->m));
+	for (int i = 0; i < rows; i++) {
+		mat->m[i] = xmalloc(cols * sizeof(int));
+	}
+	return mat;
+}
+
+void free_imat(IMat *mat) {
+	if (mat == NULL) return;
+	for (int i = 0; i < mat->rows; i++) {
+		free(mat->m[i]);
+	}
+	free(mat->m);
+	free(mat);
+}
+
+void resize_imat(IMat* mat, int rows, int cols) {
+	if (mat == NULL) return;
+	if (mat->rows == rows && mat->cols == cols) return;
+
+	int old_rows = mat->rows;
+	/* cols resizing */
+	if (cols != mat->cols) {
+		for (int i = 0; i < old_rows; i++) {
+			mat->m[i] = xrealloc(mat->m[i], cols * sizeof(int));
+		}
+		mat->cols = cols;
+	}
+
+	/* rows resizing */
+	if (rows < old_rows) {
+		for (int i = rows; i < old_rows; i++) {
+			free(mat->m[i]);
+		}
+	}
+
+	mat->m = xrealloc(mat->m, rows * sizeof(*mat->m));
+	if (rows > old_rows) {
+		for (int i = old_rows; i < rows; i++) {
+			mat->m[i] = xmalloc(cols * sizeof(int));
+		}
+	}
+	mat->rows = rows;
+}
