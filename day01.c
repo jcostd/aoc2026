@@ -103,10 +103,6 @@
 
  */
 
-#define TEST_FILE "./inputs/test/01test.txt"
-
-#define PUZZLE_FILE "./inputs/puzzle/01puzzle.txt"
-
 #define BUF_SIZE 256
 
 long long mul_top_three(IVec *v) {
@@ -126,15 +122,14 @@ long long mul_top_three(IVec *v) {
 
 		/* found the greatest repetition */
 		if (curr.lst > first.lst) {
-			/* chain reaction */
-			swap_ipair(&second, &third);
-			swap_ipair(&first, &second);
-			swap_ipair(&curr,&first);
+			third = second;
+			second = first;
+			first = curr;
 		} else if (curr.lst > second.lst) {
-			swap_ipair(&second, &third);
-			swap_ipair(&curr, &second);
+			third = second;
+			second = curr;
 		} else if (curr.lst > third.lst) {
-			swap_ipair(&curr, &third);
+			third = curr;
 		}
 		i = j;		/* continue from j */
 	}
@@ -156,29 +151,37 @@ long long mul_worst_three(IVec *v) {
 			j++;
 		}
 
-		/* found the greatest repetition */
 		if (curr.lst < first.lst) {
-			/* chain reaction */
-			swap_ipair(&second, &third);
-			swap_ipair(&first, &second);
-			swap_ipair(&curr,&first);
+			third = second;
+			second = first;
+			first = curr;
 		} else if (curr.lst < second.lst) {
-			swap_ipair(&second, &third);
-			swap_ipair(&curr, &second);
+			third = second;
+			second = curr;
 		} else if (curr.lst < third.lst) {
-			swap_ipair(&curr, &third);
+			third = curr;
 		}
 		i = j;		/* continue from j */
 	}
-	return first.fst * second.fst * third.fst;
+	return (long long)first.fst * second.fst * third.fst;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+	if (argc < 2) {
+		fprintf(stderr, "usage: %s <file_input>\n", argv[0]);
+		return 1;
+	}
+
+	FILE *f = fopen(argv[1], "r"); /* open file */
+	if (f == NULL) {
+		perror(argv[1]);
+		return 1;
+	}
+
 	IVec *v = new_ivec(1024);	/* create vector */
 
 	/* load ids in vector */
 	char buf[BUF_SIZE];
-	FILE *f = fopen(PUZZLE_FILE, "r"); /* open file */
 	while (fgets(buf,BUF_SIZE,f)) {
 		push_ivec(v, atoi(buf));
 	}

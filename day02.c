@@ -112,17 +112,6 @@
 
  */
 
-#define PUZZLE_FILE "./inputs/puzzle/02puzzle.txt"
-
-#define TEST_FILE_P1A "./inputs/test/02testP1A.txt"
-#define TEST_FILE_P1B "./inputs/test/02testP1B.txt"
-#define TEST_FILE_P1C "./inputs/test/02testP1C.txt"
-#define TEST_FILE_P1D "./inputs/test/02testP1D.txt"
-#define TEST_FILE_P2A "./inputs/test/02testP2A.txt"
-#define TEST_FILE_P2B "./inputs/test/02testP2B.txt"
-#define TEST_FILE_P2C "./inputs/test/02testP2C.txt"
-#define TEST_FILE_P2D "./inputs/test/02testP2D.txt"
-
 #define BUF_SIZE 1024
 #define WAYPOINTS 6
 
@@ -218,8 +207,18 @@ int solve_part2(char *buf) {
 	return solve_part1(nbuf);
 }
 
-int main(void) {
-	FILE *f = fopen(PUZZLE_FILE, "r"); /* open file */
+int main(int argc, char **argv) {
+	if (argc < 2) {
+		fprintf(stderr, "usage: %s <file_input>\n", argv[0]);
+		return 1;
+	}
+
+	FILE *f = fopen(argv[1], "r"); /* open file */
+	if (f == NULL) {
+		perror(argv[1]);
+		return 1;
+	}
+
 	char buf[BUF_SIZE];
 	while (fgets(buf, BUF_SIZE, f)) {}
 	fclose(f);			   /* close file */

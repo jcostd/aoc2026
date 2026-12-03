@@ -2,14 +2,12 @@
 
 # bootstrap environment
 BIN="./bin"
-if [ ! -d "$BIN" ]; then
-    mkdir "$BIN"
-fi
+mkdir -p "$BIN"
 
 F=$1
 if [ -f "$F" ]; then
-    NAME=$(basename "$F")
-    gcc -Wextra -Wall -ggdb -o"$BIN/$NAME" util.c "$F"
+    NAME=$(basename "$F" .c)
+    gcc -std=c99 -Wall -Wextra -ggdb $CFLAGS -o "$BIN/$NAME" util.c "$F"
 else
     echo "usage: build.sh dayXX.c"
 fi

@@ -171,67 +171,25 @@
 
  */
 
-#define PUZZLE_FILE "/home/j/code/clang/aoc2026/inputs/puzzle/03puzzle.txt"
-
-/* TEST P1 */
-/* contains 1 square */
-#define TEST_FILE_P1A "/home/j/code/clang/aoc2026/inputs/test/03testP1A.txt"
-#define TEST_FILE_P1B "/home/j/code/clang/aoc2026/inputs/test/03testP1B.txt"
-#define TEST_FILE_P1C "/home/j/code/clang/aoc2026/inputs/test/03testP1C.txt"
-#define TEST_FILE_P1D "/home/j/code/clang/aoc2026/inputs/test/03testP1D.txt"
-
-/* contains 2 squares */
-#define TEST_FILE_P1E "/home/j/code/clang/aoc2026/inputs/test/03testP1E.txt"
-#define TEST_FILE_P1F "/home/j/code/clang/aoc2026/inputs/test/03testP1F.txt"
-#define TEST_FILE_P1G "/home/j/code/clang/aoc2026/inputs/test/03testP1G.txt"
-#define TEST_FILE_P1H "/home/j/code/clang/aoc2026/inputs/test/03testP1H.txt"
-
-/* contains 5 squares */
-#define TEST_FILE_P1I "/home/j/code/clang/aoc2026/inputs/test/03testP1I.txt"
-
-/* contains 30 squares */
-#define TEST_FILE_P1L "/home/j/code/clang/aoc2026/inputs/test/03testP1L.txt"
-
-/* TEST P2 */
-/* contains 1 square */
-#define TEST_FILE_P2A "/home/j/code/clang/aoc2026/inputs/test/03testP2A.txt"
-#define TEST_FILE_P2B "/home/j/code/clang/aoc2026/inputs/test/03testP2B.txt"
-#define TEST_FILE_P2C "/home/j/code/clang/aoc2026/inputs/test/03testP2C.txt"
-#define TEST_FILE_P2D "/home/j/code/clang/aoc2026/inputs/test/03testP2D.txt"
-
-/* contains 6 sqaures */
-#define TEST_FILE_P2E "/home/j/code/clang/aoc2026/inputs/test/03testP2E.txt"
-#define TEST_FILE_P2F "/home/j/code/clang/aoc2026/inputs/test/03testP2F.txt"
-
-/* contains 5 squares */
-#define TEST_FILE_P2G "/home/j/code/clang/aoc2026/inputs/test/03testP2G.txt"
-
-/* contains 196 squares */
-#define TEST_FILE_P2H "/home/j/code/clang/aoc2026/inputs/test/03testP2H.txt"
-
 #define MAX_ROWS 200
 #define MAX_COLS 200
 
 #define TREE 1
 
-int is_inside_mat(IMat *mat, int row, int col) {
-	if (row >= mat->rows || col >= mat->cols) {
-		return 0;
-	}
-	return 1;
+/* max_offset: max side of a square with top-left corner in (row, col). */
+int max_offset(IMat *mat, int row, int col) {
+	return MIN(mat->rows - row, mat->cols - col) - 1;
 }
 
-/* Part 1 */
 int find_squares_p1_aux(IMat *mat, int row, int col) {
-	int off = 1;
 	int count = 0;
-	while (is_inside_mat(mat, row + off, col + off)) {
+	int max_off = max_offset(mat, row, col);
+	for (int off = 1; off <= max_off; off++) {
 		count += (
-			mat->m[row][col + off] == TREE && /* right */
+			mat->m[row][col + off] == TREE && /* top right */
 			mat->m[row + off][col] == TREE && /* bottom left */
 			mat->m[row + off][col + off] == TREE /* bottom right */
 			);
-		off++;
 	}
 	return count;
 }
@@ -248,12 +206,15 @@ int find_squares_p1(IMat *mat) {
 	return count;
 }
 
-/* Part 2 */
+/* find_squares_p2_aux: count squares at any rotation whose bounding box has
+   top-left corner in (row, col).  Each vertex lies on a box edge, shifted by
+   i clockwise (i == 0: grid-aligned), so every square is counted once.
+*/
 int find_squares_p2_aux(IMat *mat, int row, int col) {
-	int off = 1;
 	int count = 0;
-	while (is_inside_mat(mat, row + off, col + off)) {
-		/* rotate */
+	int max_off = max_offset(mat, row, col);
+	for (int off = 1; off <= max_off; off++) {
+		/* shift vertices clockwise by i */
 		for (int i = 0; i < off; i++) {
 			count += (
 				mat->m[row][col+i] == TREE && /* top left */
@@ -262,7 +223,6 @@ int find_squares_p2_aux(IMat *mat, int row, int col) {
 				mat->m[row + off][col + off - i] == TREE /* bottom right */
 				);
 		}
-		off++;
 	}
 	return count;
 }
@@ -277,21 +237,40 @@ int find_squares_p2(IMat *mat) {
 	return count;
 }
 
-int main(void) {
+int main(int argc, char **argv) {
+	if (argc < 2) {
+		fprintf(stderr, "usage: %s <file_input>\n", argv[0]);
+		return 1;
+	}
+
+	FILE *f = fopen(argv[1], "r"); /* open file */
+	if (f == NULL) {
+		perror(argv[1]);
+		return 1;
+	}
+
 	IMat *mat = new_imat(MAX_ROWS, MAX_COLS);
 
-	int rows, cols;
-	int i, j;
-	i = j = 0;
-	char c;
-	FILE *f = fopen(PUZZLE_FILE, "r"); /* open file */
+	int rows = 0, cols = 0;
+	int i = 0, j = 0;
+	int c;
 	while ((c = fgetc(f)) != EOF) {
 		/* go to next row */
 		if (c == '\n') {
-			cols = j;
+			if (j > 0) {
+				cols = j;
+				i++;
+			}
 			j = 0;
-			i++;
 			continue;
+		}
+
+		if (i >= MAX_ROWS || j >= MAX_COLS) {
+			fprintf(stderr, "input too large (max %dx%d)\n",
+				MAX_ROWS, MAX_COLS);
+			fclose(f);
+			free_imat(mat);
+			return 1;
 		}
 
 		if (c == '#') {
@@ -302,6 +281,12 @@ int main(void) {
 		j++;
 	}
 	fclose(f);			     /* close file */
+
+	/* last line without a trailing '\n' */
+	if (j > 0) {
+		cols = j;
+		i++;
+	}
 
 	/* resize mat with the actual size */
 	rows = i;

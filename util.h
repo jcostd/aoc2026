@@ -1,12 +1,16 @@
 #ifndef UTIL_H
 #define UTIL_H
 
+#include <stddef.h>
+
+/* careful: arguments are evaluated twice, no side effects (i++) */
 #define MIN(a,b) ((a) < (b) ? (a) : (b))
 #define MAX(a,b) ((a) > (b) ? (a) : (b))
 #define WRAP(a,b) ((((a) % (b)) + (b)) % (b))
 
-void *xmalloc(int size);
-void *xrealloc(void *ptr, int size);
+void *xmalloc(size_t size);
+void *xcalloc(size_t n, size_t size);
+void *xrealloc(void *ptr, size_t size);
 
 /* qsort comparison function */
 int compar_int(const void*, const void*);
