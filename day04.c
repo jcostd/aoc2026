@@ -1,4 +1,6 @@
 #include <stdio.h>
+#include <string.h>
+#include "util.h"
 
 /*
   --- Day 4: Perilous Pier ---
@@ -84,10 +86,44 @@
 
  */
 
-#define BUF_SIZE 10
+#define BUF_SIZE 20
+
+IVec *prefix_fun(char *s, int n) {
+	IVec *pi = new_ivec(n);
+	for (int i = 0; i < n; i++) {
+		push_ivec(pi, 0);
+	}
+
+	for (int i = 1; i < n; i++) {
+		int j = get_ivec(pi, i-1);
+		while (j > 0 && s[i] != s[j]) {
+			j = get_ivec(pi, j-1);
+		}
+		if (s[i] == s[j]) {
+			j++;
+		}
+		set_ivec(pi, i, j);
+	}
+	return pi;
+}
+
+int kmp(char *b, int n) {
+	int L;			     /* min period */
+	IVec *pi = prefix_fun(b, n); /* new ivec, contains prefixs */
+
+	L = n - get_ivec(pi, n-1); /* compute min period */
+	free_ivec(pi);		/* free ivec */
+
+	char sub[n];
+	strsub(b, sub, 0, L);
+	printf("n: %2d, L: %2d, prefix: %9s\n", n, L, sub);
+
+	return L;
+}
 
 int compute_barcode(char *b) {
-	return 0;
+	int len = strlen(b);
+	return kmp(b, len);
 }
 
 int main(int argc, char **argv) {
@@ -105,10 +141,13 @@ int main(int argc, char **argv) {
 	int count = 0;
 	char buf[BUF_SIZE];
 	while (fgets(buf, BUF_SIZE, f)) {
-		printf("%s", buf);
+		buf[strcspn(buf, "\n")] = '\0';	/* strip newline */
+		if (buf[0] == '\0') continue;	/* skip empty lines */
+		printf("%9s\t", buf);
 		count += compute_barcode(buf);
 	}
 	fclose(f);		       /* close file */
+	printf("P1: %d\n", count);
 
 	return 0;
 }

@@ -12,6 +12,9 @@ void *xmalloc(size_t size);
 void *xcalloc(size_t n, size_t size);
 void *xrealloc(void *ptr, size_t size);
 
+/* strings */
+void strsub(char *s, char *ss, int beg, int end);
+
 /* qsort comparison function */
 int compar_int(const void*, const void*);
 
@@ -23,7 +26,7 @@ typedef struct {
 
 void swap_ipair(IPair *a, IPair *b);
 
-/* Int Vector */
+/* Int Vector, elems memory is zeroed before use */
 typedef struct {
 	int size;
 	int capacity;
@@ -31,9 +34,10 @@ typedef struct {
 } IVec;
 
 IVec* new_ivec(int capacity);
-void push_ivec(IVec *v, int elem);
-int at_ivec(IVec *v, int pos);
 void free_ivec(IVec *v);
+void push_ivec(IVec *v, int elem);
+void set_ivec(IVec *v, int pos, int val);
+int get_ivec(const IVec *v, int pos);
 void qsort_ivec(IVec *v);
 
 /* Int Matrix */

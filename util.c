@@ -35,6 +35,15 @@ void *xrealloc(void *ptr, size_t size) {
 	return new_ptr;
 }
 
+void strsub(char *s, char *ss, int beg, int end) {
+	int i = 0;
+	while (i < end) {
+		ss[i] = s[beg + i];
+		i++;
+	}
+	ss[i] = '\0';
+}
+
 int compar_int(const void *a, const void *b) {
 	int x = *(const int *)a;
 	int y = *(const int *)b;
@@ -50,6 +59,7 @@ void swap_ipair(IPair *a, IPair *b) {
 
 /* IVec impl */
 IVec* new_ivec(int capacity) {
+	assert(capacity >= 0);
 	IVec *v = xmalloc(sizeof(*v));
 	v->size = 0;
 	v->capacity = capacity;
@@ -69,12 +79,19 @@ void push_ivec(IVec *v, int elem) {
 	v->size += 1;
 }
 
-/* at_ivec: return elem at position pos in v->elems.  Abort if pos is out of
+/* get_ivec: return elem at position pos in v->elems.  Abort if pos is out of
    bounds.
 */
-int at_ivec(IVec *v, int pos) {
+int get_ivec(const IVec *v, int pos) {
 	assert(pos >= 0 && pos < v->size);
 	return v->elems[pos];
+}
+
+/* set_ivec: update value at position pos in v->elems.  Abort if pos is out of
+ * bounds. */
+void set_ivec(IVec *v, int pos, int val) {
+	assert(pos >= 0 && pos < v->size);
+	v->elems[pos] = val;
 }
 
 /* qsort_ivec: use qsort from stdlib.h to sort elems vector using compar_int
@@ -115,6 +132,7 @@ void free_imat(IMat *mat) {
    are set to 0.
 */
 void resize_imat(IMat *mat, int rows, int cols) {
+	assert(rows >= 0 && cols >= 0);
 	if (mat == NULL) return;
 	if (mat->rows == rows && mat->cols == cols) return;
 
