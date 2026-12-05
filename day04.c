@@ -88,42 +88,9 @@
 
 #define BUF_SIZE 20
 
-IVec *prefix_fun(char *s, int n) {
-	IVec *pi = new_ivec(n);
-	for (int i = 0; i < n; i++) {
-		push_ivec(pi, 0);
-	}
-
-	for (int i = 1; i < n; i++) {
-		int j = get_ivec(pi, i-1);
-		while (j > 0 && s[i] != s[j]) {
-			j = get_ivec(pi, j-1);
-		}
-		if (s[i] == s[j]) {
-			j++;
-		}
-		set_ivec(pi, i, j);
-	}
-	return pi;
-}
-
-int kmp(char *b, int n) {
-	int L;			     /* min period */
-	IVec *pi = prefix_fun(b, n); /* new ivec, contains prefixs */
-
-	L = n - get_ivec(pi, n-1); /* compute min period */
-	free_ivec(pi);		/* free ivec */
-
-	char sub[n];
-	strsub(b, sub, 0, L);
-	printf("n: %2d, L: %2d, prefix: %9s\n", n, L, sub);
-
-	return L;
-}
-
 int compute_barcode(char *b) {
 	int len = strlen(b);
-	return kmp(b, len);
+	return len;
 }
 
 int main(int argc, char **argv) {
