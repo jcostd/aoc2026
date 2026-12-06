@@ -44,6 +44,43 @@ void strsub(char *s, char *ss, int beg, int end) {
 	ss[i] = '\0';
 }
 
+String *new_string(size_t len) {
+	assert(len >= 0);
+	String *s = xmalloc(sizeof(*s));
+	s->len = len;
+	s->w = xmalloc(len * sizeof(char));
+	return s;
+}
+
+void free_string(String *s) {
+	if (s == NULL) return;
+	free(s->w);
+	free(s);
+}
+
+void concat_c_string(String *s, char *cstr) {
+	int clen = strlen(cstr);
+	int k = (int)s->len;
+	s->w = xrealloc(s->w, (s->len + clen) * sizeof(char));
+	for (int i = 0; i < clen; i++) {
+		s->w[k++] = cstr[i];
+	}
+	s->len += clen;
+}
+
+void resize_string(String *s, size_t len) {
+	assert(len > 0);
+	s->w = xrealloc(s->w, len);
+	s->len = len;
+}
+
+void print_string(String *s) {
+	for (int i = 0; i < (int)s->len; i++) {
+		printf("%c", s->w[i]);
+	}
+	printf("\n");
+}
+
 int compar_int(const void *a, const void *b) {
 	int x = *(const int *)a;
 	int y = *(const int *)b;

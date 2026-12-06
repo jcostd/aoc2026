@@ -84,13 +84,83 @@
   Figure out the fewest number of instructions required to reprint each barcode
   in the list. What is the total number of required instructions?
 
+  --- Part Two ---
+
+  You give the Elves the barcode printer instructions, but there seems to have
+  been a miscommunication. That document they gave you wasn't a list of barcodes
+  - it was one barcode. They aren't sure how all the random newlines got in
+  there.
+
+  Start by removing all of the newlines in your document; this will leave you
+  with the actual, very long barcode that needs reprinting. For example, suppose
+  you were originally given this document:
+
+  rro??
+  ?g
+  ?g???
+  ??r?????
+  ??g?
+  ??
+  yy?v?o
+  ???v
+  b?g??
+  ?y??v?or
+  ????r?o
+  ??
+  ?????
+  ?r??v?r
+
+  Removing the extra whitespace leaves you with this long barcode:
+
+  rro???g?g?????r???????g???yy?v?o???vb?g???y??v?or????r?o????????r??v?r
+
+  You still need to find the shortest sequence of instructions which causes the
+  printer to eventually produce the barcode. In this example, this requires a
+  minimum of 16 instructions, such as rrovbrgogryybvro.
+
+  What is the fewest number of instructions required to reprint the single giant
+  barcode?
+
  */
 
 #define BUF_SIZE 20
 
-int compute_barcode(char *b) {
-	int len = strlen(b);
+int compute_barcode(char *b, int len) {
+	char tmp[len+1];
+
+	/* i: pattern length to try */
+	for (int i = 1; i <= len; i++) {
+		for (int x = 0; x < i; x++) {
+			tmp[x] = '?';
+		}
+
+		int conflict = 0;
+		/* j: index of string b */
+		for (int j = 0; j < len; j++) {
+			int k = j % i;
+			char c = b[j];
+
+			if (c == '?') {
+				continue;
+			}
+
+			if (tmp[k] == '?') {
+				tmp[k] = c;
+			} else if (tmp[k] != c){
+				conflict = 1;
+				break;
+			}
+		}
+
+		if (!conflict) {
+			return i;
+		}
+	}
 	return len;
+}
+
+int compute_barcode_p2(String *s) {
+	return compute_barcode(s->w, (int)s->len);
 }
 
 int main(int argc, char **argv) {
@@ -105,16 +175,21 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
+	int cb = 0;
 	int count = 0;
+	String *s = new_string(0);
 	char buf[BUF_SIZE];
 	while (fgets(buf, BUF_SIZE, f)) {
 		buf[strcspn(buf, "\n")] = '\0';	/* strip newline */
 		if (buf[0] == '\0') continue;	/* skip empty lines */
-		printf("%9s\t", buf);
-		count += compute_barcode(buf);
+
+		concat_c_string(s, buf);
+		cb = compute_barcode(buf, strlen(buf));
+		count += cb;
 	}
 	fclose(f);		       /* close file */
 	printf("P1: %d\n", count);
+	printf("P2: %d\n", compute_barcode_p2(s));
 
 	return 0;
 }

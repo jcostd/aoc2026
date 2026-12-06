@@ -15,6 +15,18 @@ void *xrealloc(void *ptr, size_t size);
 /* strings */
 void strsub(char *s, char *ss, int beg, int end);
 
+/* String */
+typedef struct {
+	size_t len;
+	char *w;
+} String;
+
+String *new_string(size_t len);
+void free_string(String *s);
+void resize_string(String *s, size_t len);
+void concat_c_string(String *s, char *cstr);
+void print_string(String *s);
+
 /* qsort comparison function */
 int compar_int(const void*, const void*);
 
