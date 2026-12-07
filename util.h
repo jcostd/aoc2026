@@ -38,7 +38,7 @@ typedef struct {
 
 void swap_ipair(IPair *a, IPair *b);
 
-/* Int Vector, elems memory is zeroed before use */
+/* Int Vector */
 typedef struct {
 	int size;
 	int capacity;
@@ -62,5 +62,19 @@ typedef struct {
 IMat* new_imat(int rows, int cols);
 void resize_imat(IMat *mat, int rows, int cols);
 void free_imat(IMat *m);
+
+/* Int Set: open addressing, linear probing, grows at 50% load */
+typedef struct {
+	int *keys;
+	char *used;		/* 1 if the slot holds a key */
+	int size;		/* number of keys stored */
+	int capacity;		/* slots, always a power of 2 */
+} ISet;
+
+ISet *new_iset(int capacity);
+void free_iset(ISet *s);
+int add_iset(ISet *s, int key);	/* 1 if key was new, 0 if present */
+int has_iset(const ISet *s, int key);
+
 
 #endif

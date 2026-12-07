@@ -1,4 +1,8 @@
+#include <inttypes.h>
+#include <limits.h>
+#include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "util.h"
 
@@ -101,12 +105,41 @@
   Considering just the buttons on the Elves' fancy microwave, what is the sum of
   every number reachable in at most three button presses?
 
+  --- Part Two ---
+
+  Sometimes, when their code is compiling, the Elves have time for more than
+  three button presses. They'd like to know every number they can make using the
+  buttons on the fancy microwave.
+
+  Of course, even fancy microwaves have limits, regardless of what the fancy
+  salespeople want you to believe. In this case, the fancy microwave's screen
+  can only display at most four digits. As a safety feature, if a button would
+  cause the value displayed by the screen to exceed four digits, that button
+  instead does nothing.
+
+  So, if the displayed value were 4096, pushing [*2] would change the value to
+  8192. However, pushing [*2] while the screen shows 8192 would have no effect,
+  leaving the displayed value as 8192.
+
+  Consider the above example again. Starting from 0, you could obtain many
+  different numbers with any number of button presses. The sum of every distinct
+  number you could obtain is 35332647.
+
+  What is the sum of every number reachable in any number of button presses?
+
  */
 
 #define MAX_BUTTONS 64
 #define BUF_SIZE 1024
+#define DIGITS_MAX 11		/* an int has at most 10 digits + '\0' */
+/* worst case in substitute: every digit of val matches and is replaced by a
+   number of DIGITS_MAX digits */
+#define SUBST_BUF (DIGITS_MAX * DIGITS_MAX + 1)
+#define SCREEN_MAX 9999		/* part 2: four digits */
+#define PART1_DEPTH 3
 
 typedef enum {
+	BTN_INVALID,		/* parse failed */
 	BTN_APPEND,		/* [A] */
 	BTN_MUL,		/* [*A] */
 	BTN_DIV,		/* [/A] */
@@ -118,7 +151,7 @@ typedef enum {
 typedef struct {
 	ButtonKind kind;
 	union {
-		int value;	/* for append and mul */
+		int value;	/* for append, mul and div */
 		struct {
 			int from;
 			int to;
@@ -126,18 +159,149 @@ typedef struct {
 	} as;
 } Button;
 
-Button parse_button(const char *tok) {
-	char *s = tok;
-	s++;			/* skip [ */
-	char c;
-	Button b = {0};
-	while ((c = *(s++)) != ']') {
-		if (c == '*' || c == '/') {
-			/* TODO */
-		}
-	}
+int append_digits(int val, int a) {
+	int p = 10;
 
+	for (int n = a; n >= 10; n /= 10) {
+		p *= 10;
+	}
+	return val * p + a;
+}
+
+int to_oct(int n) {
+	int r = 0, place = 1;
+
+	while (n > 0) {
+		r += (n % 8) * place;
+		place *= 10;
+		n /= 8;
+	}
+	return r;
+}
+
+int substitute(int val, int from, int to) {
+	char src[DIGITS_MAX];
+	char f[DIGITS_MAX];
+	char t[DIGITS_MAX];
+	char dst[SUBST_BUF];
+	char *out = dst;
+	const char *p = src;
+	const char *m;
+
+	snprintf(src, sizeof(src), "%d", val);
+	size_t len_from = snprintf(f, sizeof(f), "%d", from);
+	size_t len_to = snprintf(t, sizeof(t), "%d", to);
+
+	while ((m = strstr(p, f))) {
+		memcpy(out, p, m - p);	/* part before the match */
+		out += m - p;
+		memcpy(out, t, len_to);	/* replacement */
+		out += len_to;
+		p = m + len_from;	/* skip the match */
+	}
+	strcpy(out, p);		/* remaining tail */
+	return (int)strtol(dst, NULL, 10);
+}
+
+Button parse_button(const char *tok) {
+	Button b = {0};
+
+	if (strcmp(tok, "[oct]") == 0) {
+		b.kind = BTN_OCT;
+	} else if (strcmp(tok, "[bksp]") == 0) {
+		b.kind = BTN_BKSP;
+	} else if (sscanf(tok, "[*%d]", &b.as.value) == 1) {
+		b.kind = BTN_MUL;
+	} else if (sscanf(tok, "[/%d]", &b.as.value) == 1) {
+		/* division by zero would crash */
+		b.kind = b.as.value != 0 ? BTN_DIV : BTN_INVALID;
+	} else if (sscanf(tok, "[%d->%d]", &b.as.replace.from,
+			  &b.as.replace.to) == 2) {
+		b.kind = BTN_REPLACE;	/* must be tried before plain [A] */
+	} else if (sscanf(tok, "[%d]", &b.as.value) == 1) {
+		b.kind = BTN_APPEND;
+	}
 	return b;
+}
+
+void inspect_button(Button b) {
+	switch (b.kind) {
+	case BTN_APPEND:
+		printf("[%d]\n", b.as.value);
+		break;
+	case BTN_MUL:
+		printf("[*%d]\n", b.as.value);
+		break;
+	case BTN_DIV:
+		printf("[/%d]\n", b.as.value);
+		break;
+	case BTN_REPLACE:
+		printf("[%d->%d]\n", b.as.replace.from, b.as.replace.to);
+		break;
+	case BTN_OCT:
+		printf("[oct]\n");
+		break;
+	case BTN_BKSP:
+		printf("[bksp]\n");
+		break;
+	default:
+		printf("[invalid]\n");
+		break;
+	}
+}
+
+int apply_button(Button b, int val) {
+	switch (b.kind) {
+	case BTN_APPEND:
+		return append_digits(val, b.as.value);
+	case BTN_MUL:
+		return val * b.as.value;
+	case BTN_DIV:
+		return val / b.as.value;
+	case BTN_REPLACE:
+		return substitute(val, b.as.replace.from, b.as.replace.to);
+	case BTN_OCT:
+		return to_oct(val);
+	case BTN_BKSP:
+		return val / 10;
+	default:
+		return val;
+	}
+}
+
+/* reach: BFS by levels from 0.  Stop after max_depth presses (negative means no
+   limit) and ignore any value above cap (the button "does nothing").  Return
+   the sum of every distinct reachable value. */
+int64_t reach(const Button *btns, int nbtns, int max_depth, int cap) {
+	ISet *seen = new_iset(1024);
+	IVec *queue = new_ivec(1024);	/* distinct values, discovery order */
+	int64_t sum = 0;
+	int start = 0;			/* first value of the current level */
+
+	push_ivec(queue, 0);
+	add_iset(seen, 0);
+	for (int depth = 0; max_depth < 0 || depth < max_depth; depth++) {
+		int end = queue->size;	/* one past the current level */
+
+		if (start == end) break;	/* nothing new: fixed point */
+		for (int i = start; i < end; i++) {
+			int val = get_ivec(queue, i);
+
+			for (int j = 0; j < nbtns; j++) {
+				int nv = apply_button(btns[j], val);
+
+				if (nv > cap) continue;
+				if (add_iset(seen, nv)) push_ivec(queue, nv);
+			}
+		}
+		start = end;
+	}
+	for (int i = 0; i < queue->size; i++) {
+		sum += get_ivec(queue, i);
+	}
+	free_ivec(queue);
+	free_iset(seen);
+	return sum;
 }
 
 int main(int argc, char **argv) {
@@ -152,20 +316,32 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	Button btns[MAX_BUTTONS];
-	int nbtns = 0;
 	char buf[BUF_SIZE];
-	while (fgets(buf, BUF_SIZE, f)) {
-		buf[strcspn(buf, "\n")] = '\0';	/* strip newline */
-		if (buf[0] == '\0') continue;	/* skip empty lines */
+	if (!fgets(buf, sizeof(buf), f)) {
+		fprintf(stderr, "%s: empty input\n", argv[1]);
+		return 1;
 	}
 	fclose(f);		/* close file */
+	buf[strcspn(buf, "\r\n")] = '\0';
 
-	char *s = strtok(buf, " ");
-	printf("%s\n", s);
-	while ((s = strtok(NULL, " "))) {
-			printf("%s\n", s);
+	Button btns[MAX_BUTTONS];
+	int nbtns = 0;
+	for (char *s = strtok(buf, " "); s; s = strtok(NULL, " ")) {
+		if (nbtns == MAX_BUTTONS) {
+			fprintf(stderr, "too many buttons (max %d)\n",
+				MAX_BUTTONS);
+			return 1;
+		}
+		btns[nbtns] = parse_button(s);
+		if (btns[nbtns].kind == BTN_INVALID) {
+			fprintf(stderr, "bad button: %s\n", s);
+			return 1;
+		}
+		nbtns++;
 	}
+
+	printf("P1: %" PRId64 "\n", reach(btns, nbtns, PART1_DEPTH, INT_MAX));
+	printf("P2: %" PRId64 "\n", reach(btns, nbtns, -1, SCREEN_MAX));
 
 	return 0;
 }

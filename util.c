@@ -1,8 +1,10 @@
-#include "util.h"
 #include <assert.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
+#include <limits.h>
 #include <string.h>
+#include "util.h"
 
 void *xmalloc(size_t size) {
 	void *ptr = malloc(size);
@@ -45,7 +47,7 @@ void strsub(char *s, char *ss, int beg, int end) {
 }
 
 String *new_string(size_t len) {
-	assert(len >= 0);
+	assert((int)len >= 0);
 	String *s = xmalloc(sizeof(*s));
 	s->len = len;
 	s->w = xmalloc(len * sizeof(char));
@@ -198,4 +200,92 @@ void resize_imat(IMat *mat, int rows, int cols) {
 
 	mat->rows = rows;
 	mat->cols = cols;
+}
+
+/* ISet impl */
+/* hash_int: 32-bit mixer, so that consecutive keys don't form clusters. */
+static uint32_t hash_int(int k) {
+	uint32_t x = (uint32_t)k;
+
+	x ^= x >> 16;
+	x *= 0x7feb352dU;
+	x ^= x >> 15;
+	x *= 0x846ca68bU;
+	x ^= x >> 16;
+	return x;
+}
+
+/* new_iset: capacity is rounded up to a power of 2 (minimum 16).  Since the
+   table grows at 50% load, pass about twice the expected number of keys to
+   avoid rehashing. */
+ISet *new_iset(int capacity) {
+	assert(capacity >= 0);
+	int cap = 16;
+
+	while (cap < capacity) {
+		assert(cap <= INT_MAX / 2);
+		cap *= 2;
+	}
+	ISet *s = xmalloc(sizeof(*s));
+	s->size = 0;
+	s->capacity = cap;
+	s->keys = xmalloc(cap * sizeof(int));
+	s->used = xcalloc(cap, sizeof(char));
+	return s;
+}
+
+/* probe: return the slot holding key, or the empty slot where it belongs. */
+static int probe(const ISet *s, int key) {
+	int mask = s->capacity - 1;
+	int i = (int)(hash_int(key) & (uint32_t)mask);
+
+	while (s->used[i] && s->keys[i] != key) {
+		i = (i + 1) & mask;
+	}
+	return i;
+}
+
+static void grow_iset(ISet *s) {
+	int old_cap = s->capacity;
+	int *old_keys = s->keys;
+	char *old_used = s->used;
+
+	assert(old_cap <= INT_MAX / 2);
+	s->capacity = old_cap * 2;
+	s->keys = xmalloc(s->capacity * sizeof(int));
+	s->used = xcalloc(s->capacity, sizeof(char));
+	for (int i = 0; i < old_cap; i++) {
+		if (!old_used[i]) continue;
+		int j = probe(s, old_keys[i]);
+		s->keys[j] = old_keys[i];
+		s->used[j] = 1;
+	}
+	free(old_keys);
+	free(old_used);
+}
+
+/* add_iset: insert key.  Return 1 if it was new, 0 if already present. */
+int add_iset(ISet *s, int key) {
+	int i = probe(s, key);
+
+	if (s->used[i]) return 0;
+	if (s->size >= s->capacity / 2) {
+		grow_iset(s);
+		i = probe(s, key);	/* slot changed after rehash */
+	}
+	s->keys[i] = key;
+	s->used[i] = 1;
+	s->size++;
+	return 1;
+}
+
+int has_iset(const ISet *s, int key) {
+	return s->used[probe(s, key)];
+}
+
+void free_iset(ISet *s) {
+	if (s == NULL) return;
+	free(s->keys);
+	free(s->used);
+	free(s);
 }
