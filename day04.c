@@ -190,6 +190,6 @@ int main(int argc, char **argv) {
 	fclose(f);		       /* close file */
 	printf("P1: %d\n", count);
 	printf("P2: %d\n", compute_barcode_p2(s));
-
+	free_string(s);
 	return 0;
 }
