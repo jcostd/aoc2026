@@ -48,6 +48,7 @@ typedef struct {
 IVec* new_ivec(int capacity);
 void free_ivec(IVec *v);
 void push_ivec(IVec *v, int elem);
+int pop_ivec(IVec *v);
 void set_ivec(IVec *v, int pos, int val);
 int get_ivec(const IVec *v, int pos);
 void qsort_ivec(IVec *v);
@@ -75,6 +76,18 @@ ISet *new_iset(int capacity);
 void free_iset(ISet *s);
 int add_iset(ISet *s, int key);	/* 1 if key was new, 0 if present */
 int has_iset(const ISet *s, int key);
+
+/* Int Queue */
+typedef struct {
+	IVec *v;
+	int head;
+} IQueue;
+
+IQueue *new_iqueue(int capacity);
+void free_iqueue(IQueue *q);
+void push_iqueue(IQueue *q, int elem);
+int pop_iqueue(IQueue *q);
+int empty_iqueue(const IQueue *q);
 
 
 #endif

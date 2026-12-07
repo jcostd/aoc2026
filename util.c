@@ -118,6 +118,12 @@ void push_ivec(IVec *v, int elem) {
 	v->size += 1;
 }
 
+int pop_ivec(IVec *v) {
+	assert(v->size > 0);
+	v->size--;
+	return v->elems[v->size];
+}
+
 /* get_ivec: return elem at position pos in v->elems.  Abort if pos is out of
    bounds.
 */
@@ -288,4 +294,30 @@ void free_iset(ISet *s) {
 	free(s->keys);
 	free(s->used);
 	free(s);
+}
+
+/* IQueue impl */
+IQueue *new_iqueue(int capacity) {
+	IQueue *q = xmalloc(sizeof(*q));
+	q->v = new_ivec(capacity);
+	q->head = 0;
+	return q;
+}
+
+void free_iqueue(IQueue *q) {
+	if (q == NULL) return;
+	free_ivec(q->v);
+	free(q);
+}
+
+void push_iqueue(IQueue *q, int elem) {
+	push_ivec(q->v, elem);
+}
+
+int pop_iqueue(IQueue *q) {
+	return get_ivec(q->v, q->head++);
+}
+
+int empty_iqueue(const IQueue *q) {
+	return q->head >= q->v->size;
 }
