@@ -37,6 +37,12 @@ void *xrealloc(void *ptr, size_t size) {
 	return new_ptr;
 }
 
+int compar_int(const void *a, const void *b) {
+	int x = *(const int *)a;
+	int y = *(const int *)b;
+	return (x > y) - (x < y);
+}
+
 void strsub(char *s, char *ss, int beg, int end) {
 	int i = 0;
 	while (i < end) {
@@ -46,11 +52,37 @@ void strsub(char *s, char *ss, int beg, int end) {
 	ss[i] = '\0';
 }
 
-String *new_string(size_t len) {
-	assert((int)len >= 0);
+/* String impl: w is always '\0' terminated, len does not count the '\0'. */
+
+/* reserve_string: make room for extra chars plus the terminating '\0'. */
+static void reserve_string(String *s, int extra) {
+	assert(extra >= 0 && extra < INT_MAX - s->len);
+	int need = s->len + extra + 1;
+
+	if (need <= s->capacity) return;
+	while (s->capacity < need) {
+		assert(s->capacity <= INT_MAX / 2);
+		s->capacity *= 2;
+	}
+	s->w = xrealloc(s->w, s->capacity);
+}
+
+/* new_string: return an empty string.  capacity is rounded up to a power of 2
+   (minimum 16).
+*/
+String *new_string(int capacity) {
+	assert(capacity >= 0);
+	int cap = 16;
+
+	while (cap < capacity) {
+		assert(cap <= INT_MAX / 2);
+		cap *= 2;
+	}
 	String *s = xmalloc(sizeof(*s));
-	s->len = len;
-	s->w = xmalloc(len * sizeof(char));
+	s->len = 0;
+	s->capacity = cap;
+	s->w = xmalloc(cap);
+	s->w[0] = '\0';
 	return s;
 }
 
@@ -60,33 +92,24 @@ void free_string(String *s) {
 	free(s);
 }
 
-void concat_c_string(String *s, char *cstr) {
-	int clen = strlen(cstr);
-	int k = (int)s->len;
-	s->w = xrealloc(s->w, (s->len + clen) * sizeof(char));
-	for (int i = 0; i < clen; i++) {
-		s->w[k++] = cstr[i];
-	}
+/* push_string: append c to the end of s. */
+void push_string(String *s, char c) {
+	reserve_string(s, 1);
+	s->w[s->len++] = c;
+	s->w[s->len] = '\0';
+}
+
+/* concat_c_string: append cstr to s.  cstr must not point inside s->w. */
+void concat_c_string(String *s, const char *cstr) {
+	int clen = (int)strlen(cstr);
+
+	reserve_string(s, clen);
+	memcpy(s->w + s->len, cstr, clen + 1);	/* copy the '\0' too */
 	s->len += clen;
 }
 
-void resize_string(String *s, size_t len) {
-	assert(len > 0);
-	s->w = xrealloc(s->w, len);
-	s->len = len;
-}
-
-void print_string(String *s) {
-	for (int i = 0; i < (int)s->len; i++) {
-		printf("%c", s->w[i]);
-	}
-	printf("\n");
-}
-
-int compar_int(const void *a, const void *b) {
-	int x = *(const int *)a;
-	int y = *(const int *)b;
-	return (x > y) - (x < y);
+void print_string(const String *s) {
+	printf("%s\n", s->w);
 }
 
 /* IPair impl */

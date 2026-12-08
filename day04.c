@@ -125,7 +125,7 @@
 
 #define BUF_SIZE 20
 
-int compute_barcode(char *b, int len) {
+int compute_barcode(const char *b, int len) {
 	char tmp[len+1];
 
 	/* i: pattern length to try */
@@ -159,10 +159,6 @@ int compute_barcode(char *b, int len) {
 	return len;
 }
 
-int compute_barcode_p2(String *s) {
-	return compute_barcode(s->w, (int)s->len);
-}
-
 int main(int argc, char **argv) {
 	if (argc < 2) {
 		fprintf(stderr, "usage: %s <input_file>\n", argv[0]);
@@ -175,21 +171,19 @@ int main(int argc, char **argv) {
 		return 1;
 	}
 
-	int cb = 0;
 	int count = 0;
-	String *s = new_string(0);
+	String *s = new_string(10);
 	char buf[BUF_SIZE];
 	while (fgets(buf, BUF_SIZE, f)) {
 		buf[strcspn(buf, "\n")] = '\0';	/* strip newline */
 		if (buf[0] == '\0') continue;	/* skip empty lines */
 
 		concat_c_string(s, buf);
-		cb = compute_barcode(buf, strlen(buf));
-		count += cb;
+		count += compute_barcode(buf, (int)strlen(buf));
 	}
 	fclose(f);		       /* close file */
 	printf("P1: %d\n", count);
-	printf("P2: %d\n", compute_barcode_p2(s));
+	printf("P2: %d\n", compute_barcode(s->w, s->len));
 	free_string(s);
 	return 0;
 }
