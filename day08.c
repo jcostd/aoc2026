@@ -1,6 +1,8 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <math.h>
 #include <assert.h>
-#include "util.h"
 
 /*
 
@@ -110,9 +112,75 @@
   Using the seed, password start, and password length given to you by the Elves,
   what is the password?
 
+  --- Part Two ---
+
+  The pass facility warden says the pass password word does not pass. The Elves
+  look worried for a moment, but then realize they forgot to tell you about a
+  recent change to the security protocol:
+
+  You need to add 100000000000000 to the "Password start" value.
+
+  So, using the same example as before:
+
+  Seed: abcde
+  Password start: 60
+  Password length: 8
+
+  The actual password start value you would need to use in this example is
+  100000000000060. After running the string extension algorithm a bit longer,
+  you can find the correct password in the extended string by looking at the 8
+  letters starting with the 100000000000060th letter: edebcaac.
+
+  Add 100000000000000 to your password start. What is the new password?
+
  */
+
+/* parse: read seed, password start (1-based) and password length. */
+static void parse(const char *path, char seed[64], long long *start, long long *len) {
+	FILE *f = fopen(path, "r");
+	if (f == NULL) {
+		perror(path);
+		exit(1);
+	}
+	int n = fscanf(f, "Seed: %63s Password start: %lld Password length: %lld",
+		       seed, start, len);
+	fclose(f);
+	if (n != 3) {
+		fprintf(stderr, "%s: invalid input\n", path);
+		exit(1);
+	}
+}
+
+/* char_at: return the char at 0-based position pos.  Instead of building the
+ * string, follow pos back to the char it was copied from, down to the seed. */
+static char char_at(const char *seed, long long pos) {
+	long long slen = (long long)strlen(seed);
+	while (pos >= slen) {
+		/* n: the step which wrote pos */
+		long long d = pos - slen;
+		long long n = (long long)((sqrt(8.0 * d + 1) - 1) / 2) + 1;
+		long long off = pos - (slen + (n-1)*n/2);
+		pos = 2 * n - 2 - off;
+	}
+	return seed[pos];
+}
+
+static void print_password(const char *seed, long long start, long long len) {
+	for (long long i = 0; i < len; i++) {
+		putchar(char_at(seed, start - 1 + i));
+	}
+	putchar('\n');
+}
 
 int main(int argc, char **argv) {
 	assert(argc == 2);
-	return 0;
+	char seed[64];
+	long long start, len;
+	parse(argv[1], seed, &start, &len);
+
+	assert(start >= 1 && len >= 1);
+
+	print_password(seed, start, len);			/* part 1 */
+	print_password(seed, start + 100000000000000LL, len);	/* part 2 */
+ 	return 0;
 }
