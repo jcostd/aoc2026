@@ -31,6 +31,9 @@ void print_string(const String *s);
 /* qsort comparison function */
 int compar_int(const void*, const void*);
 
+/* bits */
+int popcount(unsigned x);
+
 /* Int Pair */
 typedef struct {
 	int fst;
@@ -62,8 +65,12 @@ typedef struct {
 } IMat;
 
 IMat* new_imat(int rows, int cols);
-void resize_imat(IMat *mat, int rows, int cols);
 void free_imat(IMat *m);
+void print_imat(const IMat *mat);
+void resize_imat(IMat *mat, int rows, int cols);
+int in_imat(const IMat *mat, int row, int col);
+int get_imat(const IMat *mat, int row, int col);
+void set_imat(IMat *mat, int row, int col, int val);
 
 /* Int Set: open addressing, linear probing, grows at 50% load */
 typedef struct {

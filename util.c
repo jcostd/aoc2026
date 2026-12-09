@@ -43,6 +43,16 @@ int compar_int(const void *a, const void *b) {
 	return (x > y) - (x < y);
 }
 
+/* popcount: number of set bits in x (Kernighan) */
+int popcount(unsigned x) {
+	int n = 0;
+
+	for (; x; n++) {
+		x &= x - 1;
+	}
+	return n;
+}
+
 void strsub(char *s, char *ss, int beg, int end) {
 	int i = 0;
 	while (i < end) {
@@ -194,6 +204,33 @@ void free_imat(IMat *mat) {
 	}
 	free(mat->m);
 	free(mat);
+}
+
+void print_imat(const IMat *mat) {
+	for (int i = 0; i < mat->rows; i++) {
+		for (int j = 0; j < mat->cols; j++) {
+			printf("%4d ", mat->m[i][j]);
+		}
+		printf("\n");
+	}
+}
+
+int in_imat(const IMat *mat, int row, int col) {
+	return row >= 0 && row < mat->rows && col >= 0 && col < mat->cols;
+}
+
+/* get_imat: return elem at position row,col in mat->m.  Abort if row or col is
+   out of bounds. */
+int get_imat(const IMat *mat, int row, int col) {
+	assert(in_imat(mat, row, col));
+	return mat->m[row][col];
+}
+
+/* set_imat: update value at position row,col in mat->m.  Abort if row or col is
+ * out of bounds. */
+void set_imat(IMat *mat, int row, int col, int val) {
+	assert(in_imat(mat, row, col));
+	mat->m[row][col] = val;
 }
 
 /* resize_imat: resize mat to rows x cols.  Existing elems are kept, new ones
